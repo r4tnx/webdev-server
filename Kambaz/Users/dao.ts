@@ -1,0 +1,40 @@
+import { v4 as uuidv4 } from "uuid";
+
+export default function UsersDao(db) {
+  let { users } = db;
+
+  const findAllUsers = () => users;
+  const findUserById = (userId) => users.find((user) => user._id === userId);
+  const findUserByUsername = (username) =>
+    users.find((user) => user.username === username);
+  const findUserByCredentials = (username, password) =>
+    users.find(
+      (user) => user.username === username && user.password === password,
+    );
+  const createUser = (user) => {
+    const newUser = { ...user, _id: uuidv4() };
+    users = [...users, newUser];
+    db.users = users;
+    return newUser;
+  };
+  const updateUser = (userId, user) => {
+    users = users.map((u) => (u._id === userId ? { ...u, ...user } : u));
+    db.users = users;
+    return users;
+  };
+  const deleteUser = (userId) => {
+    users = users.filter((u) => u._id !== userId);
+    db.users = users;
+    return users;
+  };
+
+  return {
+    findAllUsers,
+    findUserById,
+    findUserByUsername,
+    findUserByCredentials,
+    createUser,
+    updateUser,
+    deleteUser,
+  };
+}
